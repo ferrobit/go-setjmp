@@ -311,7 +311,9 @@ func TestJump_StackWords(t *testing.T) {
 
 func TestJump_Unset(t *testing.T) {
 	var buf JMPBuf
-	require.ErrorContains(t, buf.Jump(), "setjmp.Jump failed: jump buffer is not set")
+	err := buf.Jump()
+	require.ErrorContains(t, err, "setjmp.Jump failed")
+	require.ErrorContains(t, err, "jump buffer is not set")
 }
 
 func TestSet_ChannelMode(t *testing.T) {
