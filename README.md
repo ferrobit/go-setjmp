@@ -4,7 +4,10 @@
 
 # go-setjmp — setjmp/longjmp for Go (amd64, arm64)
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/ferrobit/go-setjmp.svg)](https://pkg.go.dev/github.com/ferrobit/go-setjmp)
+[![Go Reference][badge]][reference]
+
+[badge]: https://pkg.go.dev/badge/github.com/ferrobit/go-setjmp.svg
+[reference]: https://pkg.go.dev/github.com/ferrobit/go-setjmp
 
 ## Installation
 ```sh
@@ -55,7 +58,8 @@ passes: 3
 ```
 `loop` lives on the heap, so `passes` survives the jumps. More examples — a non-local exit from
 recursion, a generator that resumes finished frames, error handling — are in
-[example_test.go](example_test.go) and on [pkg.go.dev](https://pkg.go.dev/github.com/ferrobit/go-setjmp#pkg-examples).
+[example_test.go](example_test.go) and on
+[pkg.go.dev](https://pkg.go.dev/github.com/ferrobit/go-setjmp#pkg-examples).
 
 Complete programs are in [examples](examples); `make examples` runs the Go ones:
 - [parser](examples/parser/main.go) — an expression calculator. Any error, even from 10000 nested
@@ -66,12 +70,11 @@ Complete programs are in [examples](examples); `make examples` runs the Go ones:
 - [cgo](examples/cgo) — a shared library and a multithreaded C application: `make run`.
 
 ## API
-| Method | Description |
-|---|---|
-| `Set() (bool, error)` | Saves the stack. Returns `true` when called directly, `false` when resumed by `Jump`, and `false` with an error on failure. |
-| `Jump() error` | Resumes the last `Set` of the buffer. Returns only on failure. |
-| `Free()` | Releases the saved stack. Safe on an unset buffer. |
-| `Debug bool` | Runs a full garbage collection inside `Set` and `Jump`. |
+- `Set() (bool, error)`: Saves the stack. Returns `true` when called directly, `false` when resumed
+  by `Jump`, and `false` with an error on failure.
+- `Jump() error`: Resumes the last `Set` of the buffer. Returns only on failure.
+- `Free()`: Releases the saved stack. Safe on an unset buffer.
+- `Debug bool`: Runs a full garbage collection inside `Set` and `Jump`.
 
 ## Contents
 - `jmpbuf.go` — the `setjmp` package: the `JMPBuf` type (`Set`, `Jump`, `Free`).
@@ -229,16 +232,16 @@ Steps:
 3. Create `jmpbuf_<arch>.s`. Start from `jmpbuf_arm64.s` for register-based `g` (RISC targets) or
    from `jmpbuf_amd64.s` for `g` in thread-local storage. Functions to implement:
 
-| Function | Job |
-|---|---|
-| `setjmp`, `longjmp` | Entry points: pass the stack and frame pointers to `capture` and `launch`. |
-| `snapshot` | Copy stack words into the image. |
-| `anchor`, `graft` | Lay the image out on the holder stack, shift addresses, link defer records, continue in `hold`. |
-| `discard` | Drop the holder frames and their defer records. |
-| `restore` | Copy the image below the base, shift the marked words, relink defer records, return from `Set` with `false`. |
-| `current`, `threadWord` | Read the current `g` and a word of its `m`. |
-| `deferHead`, `scanDefers` | Read the defer chain of `g`. |
-| `stackOffset`, `stackDepth`, `stackFree` | Measure positions against the stack bounds of `g`. |
+- `setjmp`, `longjmp`: Entry points: pass the stack and frame pointers to `capture` and `launch`.
+- `snapshot`: Copy stack words into the image.
+- `anchor`, `graft`: Lay the image out on the holder stack, shift addresses, link defer records,
+  continue in `hold`.
+- `discard`: Drop the holder frames and their defer records.
+- `restore`: Copy the image below the base, shift the marked words, relink defer records, return
+  from `Set` with `false`.
+- `current`, `threadWord`: Read the current `g` and a word of its `m`.
+- `deferHead`, `scanDefers`: Read the defer chain of `g`.
+- `stackOffset`, `stackDepth`, `stackFree`: Measure positions against the stack bounds of `g`.
 
 4. Set the offsets (`g_lo` … `defer_link`) from `runtime/runtime2.go`; `verify` checks them on
    the first `Set`.
